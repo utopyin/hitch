@@ -657,9 +657,9 @@ function _hitch_run() {
     local _hitch_cwd_file=""
     if [[ -z "${HITCH_SESSION:-}" ]]; then
       _hitch_cwd_file="${TMPDIR:-/tmp}/hitch-cwd-$$-$RANDOM"
-      HITCH_CWD_SYNC_FILE="$_hitch_cwd_file" "$_hitch_bin" "$@"
+      HITCH_SHELL_INTEGRATION=1 HITCH_CWD_SYNC_FILE="$_hitch_cwd_file" "$_hitch_bin" "$@"
     else
-      "$_hitch_bin" "$@"
+      HITCH_SHELL_INTEGRATION=1 "$_hitch_bin" "$@"
     fi
     local code=$?
     if [[ -n "$_hitch_cwd_file" && -s "$_hitch_cwd_file" ]]; then
@@ -726,9 +726,9 @@ _hitch_run() {
     local _hitch_cwd_file=""
     if [[ -z "${HITCH_SESSION:-}" ]]; then
       _hitch_cwd_file="${TMPDIR:-/tmp}/hitch-cwd-$$-$RANDOM"
-      HITCH_CWD_SYNC_FILE="$_hitch_cwd_file" "$_hitch_bin" "$@"
+      HITCH_SHELL_INTEGRATION=1 HITCH_CWD_SYNC_FILE="$_hitch_cwd_file" "$_hitch_bin" "$@"
     else
-      "$_hitch_bin" "$@"
+      HITCH_SHELL_INTEGRATION=1 "$_hitch_bin" "$@"
     fi
     local code=$?
     if [[ -n "$_hitch_cwd_file" && -s "$_hitch_cwd_file" ]]; then
@@ -790,12 +790,12 @@ function __hitch_run
         if not set -q HITCH_SESSION
             set __hitch_cwd_file (mktemp -t hitch-cwd.XXXXXX 2>/dev/null)
             if test -n "$__hitch_cwd_file"
-                env HITCH_CWD_SYNC_FILE="$__hitch_cwd_file" "$__hitch_bin" $argv
+                env HITCH_SHELL_INTEGRATION=1 HITCH_CWD_SYNC_FILE="$__hitch_cwd_file" "$__hitch_bin" $argv
             else
-                "$__hitch_bin" $argv
+                env HITCH_SHELL_INTEGRATION=1 "$__hitch_bin" $argv
             end
         else
-            "$__hitch_bin" $argv
+            env HITCH_SHELL_INTEGRATION=1 "$__hitch_bin" $argv
         end
         set code $status
         if test -n "$__hitch_cwd_file"; and test -s "$__hitch_cwd_file"

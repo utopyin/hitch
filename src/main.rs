@@ -49,6 +49,7 @@ pub(crate) const NPM_PACKAGE_NAME: &str = "hitch-cli";
 pub(crate) const UPDATE_CACHE_TTL_SECS: u64 = 6 * 60 * 60;
 pub(crate) const NPM_REGISTRY_URL: &str = "https://registry.npmjs.org/hitch-cli";
 const HITCH_CWD_SYNC_FILE: &str = "HITCH_CWD_SYNC_FILE";
+const HITCH_SHELL_INTEGRATION: &str = "HITCH_SHELL_INTEGRATION";
 
 const ATTACH_HISTORY_BYTES: u64 = 64 * 1024;
 const ACTIVE_COMMAND_HEAD_LINES: usize = 5;
@@ -357,6 +358,10 @@ fn next_session_id() -> io::Result<String> {
     Ok(next.to_string())
 }
 
+fn shell_integration_handshake_present() -> bool {
+    env::var_os(HITCH_SHELL_INTEGRATION).is_some() || env::var_os(HITCH_CWD_SYNC_FILE).is_some()
+}
+
 fn cmd_start() -> io::Result<()> {
     if let Ok(session) = env::var("HITCH_SESSION") {
         let style = Style::stdout();
@@ -368,7 +373,9 @@ fn cmd_start() -> io::Result<()> {
         return Ok(());
     }
 
-    ensure_shell_integration()?;
+    if !shell_integration_handshake_present() {
+        ensure_shell_integration()?;
+    }
 
     ensure_state_dirs()?;
     let cwd = env::current_dir()?;
