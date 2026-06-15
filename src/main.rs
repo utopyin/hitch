@@ -1,4 +1,4 @@
-use clap::Parser;
+use clap::{CommandFactory, Parser};
 use std::borrow::Cow;
 use std::env;
 use std::ffi::{CString, OsString};
@@ -20,7 +20,7 @@ mod send_keys;
 mod setup;
 mod style;
 
-use cli::{CapturePaneArgs, Cli, Commands, ContextArgs, StatusArgs};
+use cli::{CapturePaneArgs, Cli, Commands, CompletionsArgs, ContextArgs, StatusArgs};
 use filters::{AltScreenLogFilter, AltScreenTracker, TitleFilter};
 use models::{SessionRecord, SessionState};
 use render::render_terminal_text;
@@ -206,6 +206,7 @@ fn run() -> io::Result<()> {
             }
             Commands::Status(args) => cmd_status(&args),
             Commands::Setup(args) => cmd_setup(&args),
+            Commands::Completions(args) => cmd_completions(&args),
         };
     }
 
@@ -243,6 +244,13 @@ fn print_version() {
     println!("hitch {HITCH_VERSION}");
 }
 
+fn cmd_completions(args: &CompletionsArgs) -> io::Result<()> {
+    let mut command = Cli::command();
+    let name = command.get_name().to_string();
+    clap_complete::generate(args.shell, &mut command, name, &mut io::stdout());
+    Ok(())
+}
+
 fn print_top_level_help() {
     println!("Usage: hitch [COMMAND]");
     println!();
@@ -259,6 +267,7 @@ fn print_top_level_help() {
     println!("  kill         Kill a shared terminal");
     println!();
     println!("Other commands:");
+    println!("  completions  Print shell completion script");
     println!("  help         Print help for a command");
     println!();
     println!("Options:");

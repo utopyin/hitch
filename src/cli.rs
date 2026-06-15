@@ -1,4 +1,5 @@
 use clap::{Args, Parser, Subcommand};
+use clap_complete::Shell;
 use std::path::PathBuf;
 
 #[derive(Parser)]
@@ -28,6 +29,8 @@ pub(crate) enum Commands {
     Status(StatusArgs),
     /// Run setup wizard or install shell integration / agent skill directly.
     Setup(SetupArgs),
+    /// Print shell completion script.
+    Completions(CompletionsArgs),
     /// Show shared terminals and compact context.
     Context(ContextArgs),
     /// Send input to a shared terminal.
@@ -48,6 +51,12 @@ pub(crate) enum Commands {
 pub(crate) struct SetupArgs {
     #[command(subcommand)]
     pub(crate) command: Option<SetupCommand>,
+}
+
+#[derive(Args)]
+pub(crate) struct CompletionsArgs {
+    #[arg(value_enum)]
+    pub(crate) shell: Shell,
 }
 
 #[derive(Subcommand)]

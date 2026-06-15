@@ -52,6 +52,14 @@ hitch
 
 Wizard on first run will help you setup `SKILL.md` with [skills.sh](https://skills.sh) CLI.
 
+Shell completions are available separately:
+
+```sh
+hitch completions zsh > ~/.zsh/completions/_hitch
+hitch completions bash > ~/.local/share/bash-completion/completions/hitch
+hitch completions fish > ~/.config/fish/completions/hitch.fish
+```
+
 > Supported platforms: macOS and Linux on arm64 or x64.
 
 ## Usage
