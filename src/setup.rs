@@ -10,7 +10,7 @@ use std::env;
 use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
-use std::process::{self, Command};
+use std::process::{self, Command, Stdio};
 use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -374,12 +374,48 @@ enum ShellIntegrationState {
 }
 
 fn shell_integration_state() -> io::Result<ShellIntegrationState> {
+    if !shell_integration_is_active()? {
+        return Ok(ShellIntegrationState::Missing);
+    }
+
+    managed_shell_integration_state()
+}
+
+fn shell_integration_is_active() -> io::Result<bool> {
+    let Some(shell) = env::var_os("SHELL") else {
+        return Ok(false);
+    };
+
+    let probe = match detect_shell().as_str() {
+        "zsh" => {
+            "functions _hitch_run >/dev/null 2>&1 && [[ \"$(whence -w hitch 2>/dev/null)\" == *function* ]]"
+        }
+        "bash" => "declare -F _hitch_run >/dev/null 2>&1 && declare -F hitch >/dev/null 2>&1",
+        "fish" => "functions -q __hitch_run; and functions -q hitch",
+        _ => return Ok(false),
+    };
+
+    let status = Command::new(shell)
+        .args(["-ic", probe])
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status();
+
+    match status {
+        Ok(status) => Ok(status.success()),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => Ok(false),
+        Err(err) => Err(err),
+    }
+}
+
+fn managed_shell_integration_state() -> io::Result<ShellIntegrationState> {
     let Some((path, block)) = essential_shell_integration() else {
         return Ok(ShellIntegrationState::Current);
     };
     let raw = fs::read_to_string(path).unwrap_or_default();
     if !has_hitch_marked_block(&raw) {
-        return Ok(ShellIntegrationState::Missing);
+        return Ok(ShellIntegrationState::Current);
     }
     if upsert_marked_block(&raw, block) == raw {
         Ok(ShellIntegrationState::Current)
